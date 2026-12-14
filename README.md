@@ -91,9 +91,7 @@ El navegador carga Chart.js y las fuentes desde CDN; necesita acceso a Internet 
 - `docs/capturas/web/`: imágenes de la interfaz.
 - `docs/capturas/n8n/`: imagen del flujo.
 
-## Datos y archivos locales
-
-El archivo `.env`, las notas locales `OtrosDatos.txt` y los directorios de backups están excluidos por `.gitignore`. No subir credenciales, backups, datos de viajes ni exportaciones de n8n que contengan credenciales. `.env.example` solo contiene valores de muestra.
+## Detener servicios
 
 Para detener los servicios y conservar los volúmenes:
 
