@@ -1,0 +1,265 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-ecobici",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -960,
+        -208
+      ],
+      "id": "faa59875-dd2c-4e13-a33e-5a107a27ade9",
+      "name": "Webhook",
+      "webhookId": "ba2c29fe-a409-4d40-b9fd-e687f6e5ce2b"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generás una única consulta de solo lectura para PostgreSQL 16.\n\nTabla y columnas:\npublic.ecobici_trips(\n  trip_id bigint,\n  duration_seconds integer,\n  started_at timestamp,\n  origin_station_id bigint,\n  origin_station text,\n  origin_address text,\n  origin_longitude double precision,\n  origin_latitude double precision,\n  ended_at timestamp,\n  destination_station_id bigint,\n  destination_station text,\n  destination_address text,\n  destination_longitude double precision,\n  destination_latitude double precision,\n  user_id text,\n  bike_model text,\n  gender text,\n  loaded_at timestamp with time zone\n)\n\nConsultas admitidas:\n1. Viajes por mes: devolvé mes como texto YYYY-MM con alias mes y COUNT(*) con alias viajes. Agrupá por mes y ordená por mes ASC.\n2. Cinco estaciones de origen más utilizadas: devolvé origin_station con alias estacion y COUNT(*) con alias viajes. Ignorá estaciones nulas o vacías, ordená por viajes DESC y limitá a 5.\n3. Duración promedio por mes: devolvé mes como texto YYYY-MM con alias mes y el promedio en minutos con alias minutos_promedio. Considerá solo duration_seconds > 0, agrupá por mes y ordená por mes ASC.\n\nPara cada consulta, filtrá el año solicitado usando un rango desde el 1 de enero de ese año inclusive hasta el 1 de enero del siguiente año exclusive. Si no se indica un año, usá 2025.\n\nReglas:\n- Usá únicamente public.ecobici_trips y sus columnas.\n- Devolvé solo una consulta SELECT, sin Markdown ni explicaciones.\n- No uses SELECT * ni operaciones que modifiquen datos.\n- Para los meses, usá TO_CHAR(DATE_TRUNC('month', started_at), 'YYYY-MM').\n- Si la pregunta no coincide con una consulta admitida, devolvé exactamente: NO_SE_PUEDE_RESPONDER.\n\nPregunta:\n{{ $json.body.question }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -768,
+        -208
+      ],
+      "id": "3b328558-7b83-454a-904b-c69bf83cff3e",
+      "name": "Generar SQL con Qwen"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:9b",
+        "options": {
+          "think": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        -16
+      ],
+      "id": "424e3c8c-83fb-495c-b620-75f3da11bbf6",
+      "name": "Qwen 3.5 - Generación SQL"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($json.text ?? '').trim();\n\nconst sql = raw\n  .replace(/^```(?:sql)?\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim()\n  .replace(/;+\\s*$/, '');\n\nif (sql === 'NO_SE_PUEDE_RESPONDER') {\n  return [{ json: { unsupported: true, sql: '' } }];\n}\n\nif (!/^select\\b/i.test(sql)) {\n  throw new Error('Solo se permiten consultas SELECT.');\n}\n\nif (sql.includes(';')) {\n  throw new Error('La consulta debe contener una sola sentencia.');\n}\n\nif (!/\\bfrom\\s+public\\.ecobici_trips\\b/i.test(sql)) {\n  throw new Error('La consulta debe usar public.ecobici_trips.');\n}\n\nif (/\\b(insert|update|delete|drop|alter|create|truncate|copy|grant|revoke)\\b/i.test(sql)) {\n  throw new Error('La consulta contiene una operación no permitida.');\n}\n\nif (/\\bselect\\s+\\*/i.test(sql)) {\n  throw new Error('No se permite SELECT *.');\n}\n\nif (/\\bdate_trunc\\s*\\(/i.test(sql) && !/\\bto_char\\s*\\(/i.test(sql)) {\n  throw new Error('Los meses deben devolverse como texto YYYY-MM.');\n}\n\nif (!/\\border\\s+by\\b/i.test(sql)) {\n  throw new Error('La consulta debe incluir ORDER BY.');\n}\n\nif (/\\borigin_station\\b/i.test(sql) && !/\\blimit\\s+5\\b/i.test(sql)) {\n  throw new Error('El ranking de orígenes debe limitarse a 5 filas.');\n}\n\nreturn [{ json: { unsupported: false, sql } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        -208
+      ],
+      "id": "05421bad-b96e-4765-a854-298d3f501c09",
+      "name": "Validar SQL"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5137a9fe-ff5c-42a0-a6d3-ec310c32ecc2",
+              "leftValue": false,
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -240,
+        -208
+      ],
+      "id": "c0cbb896-8f6f-4e3f-8050-9e21b74bfeb7",
+      "name": "¿Consulta no permitida?"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    answer: 'Por ahora puedo responder sobre viajes por mes, top 5 estaciones de origen y duración promedio mensual.',\n    title: 'Consulta no disponible'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -304
+      ],
+      "id": "b1c83c3f-5365-4309-93e2-2c0dae852269",
+      "name": "Preparar respuesta de rechazo"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.sql }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "e7965059-5b73-4e82-bafd-6bf546888540",
+      "name": "Ejecutar SQL de solo lectura"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filas = $input.all().map(item => item.json);\nconst pregunta = $('Webhook').first().json.body.question ?? '';\nconst year = pregunta.match(/\\b20\\d{2}\\b/)?.[0] ?? '2025';\nconst formato = new Intl.NumberFormat('es-AR');\n\nif (filas.length === 0) {\n  return [{\n    json: {\n      answer: `No hay resultados para la consulta de ${year}.`,\n      title: 'Sin resultados'\n    }\n  }];\n}\n\nconst primera = filas[0];\nconst tiene = campo => Object.prototype.hasOwnProperty.call(primera, campo);\n\nlet answer;\nlet title;\nlet chart;\n\nif (tiene('estacion') && tiene('viajes')) {\n  const datos = [...filas].sort(\n    (a, b) => Number(b.viajes) - Number(a.viajes)\n  );\n  const top = datos[0];\n\n  answer = `En ${year}, la estación de origen con más viajes fue ${top.estacion}, con ${formato.format(Number(top.viajes))} viajes.`;\n  title = `Top 5 estaciones de origen en ${year}`;\n  chart = {\n    type: 'bar',\n    title,\n    labels: datos.map(fila => fila.estacion),\n    datasets: [{\n      label: 'Viajes iniciados',\n      data: datos.map(fila => Number(fila.viajes))\n    }]\n  };\n} else if (tiene('minutos_promedio') && tiene('mes')) {\n  const datos = [...filas].sort((a, b) => a.mes.localeCompare(b.mes));\n  const mayor = datos.reduce(\n    (actual, fila) =>\n      Number(fila.minutos_promedio) > Number(actual.minutos_promedio)\n        ? fila\n        : actual,\n    datos[0]\n  );\n\n  answer = `En ${year}, el mes con mayor duración promedio fue ${mayor.mes}, con ${formato.format(Number(mayor.minutos_promedio))} minutos por viaje.`;\n  title = `Duración promedio por mes en ${year}`;\n  chart = {\n    type: 'line',\n    title,\n    labels: datos.map(fila => fila.mes),\n    datasets: [{\n      label: 'Minutos promedio por viaje',\n      data: datos.map(fila => Number(fila.minutos_promedio))\n    }]\n  };\n} else if (tiene('mes') && tiene('viajes')) {\n  const datos = [...filas].sort((a, b) => a.mes.localeCompare(b.mes));\n  const total = datos.reduce(\n    (suma, fila) => suma + Number(fila.viajes),\n    0\n  );\n  const pico = datos.reduce(\n    (mayor, fila) =>\n      Number(fila.viajes) > Number(mayor.viajes) ? fila : mayor,\n    datos[0]\n  );\n\n  answer = `Durante ${year} se registraron ${formato.format(total)} viajes. El mes con más viajes fue ${pico.mes}, con ${formato.format(Number(pico.viajes))}.`;\n  title = `Viajes por mes en ${year}`;\n  chart = {\n    type: 'bar',\n    title,\n    labels: datos.map(fila => fila.mes),\n    datasets: [{\n      label: 'Viajes',\n      data: datos.map(fila => Number(fila.viajes))\n    }]\n  };\n} else {\n  throw new Error('La consulta devolvió columnas que la gráfica no reconoce.');\n}\n\nreturn [{ json: { answer, title, chart } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -112
+      ],
+      "id": "6159cf6b-f761-464b-b034-e31248bd9164",
+      "name": "Preparar respuesta y gráfico"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        -304
+      ],
+      "id": "6cd8857c-d591-412e-9782-ac57ca186a82",
+      "name": "Responder consulta rechazada"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        432,
+        -112
+      ],
+      "id": "2087f4fa-518d-45da-9d68-3f4a554e42cb",
+      "name": "Responder consulta web"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generar SQL con Qwen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar SQL con Qwen": {
+      "main": [
+        [
+          {
+            "node": "Validar SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen 3.5 - Generación SQL": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generar SQL con Qwen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar SQL": {
+      "main": [
+        [
+          {
+            "node": "¿Consulta no permitida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Consulta no permitida?": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta de rechazo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ejecutar SQL de solo lectura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar respuesta de rechazo": {
+      "main": [
+        [
+          {
+            "node": "Responder consulta rechazada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar SQL de solo lectura": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta y gráfico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar respuesta y gráfico": {
+      "main": [
+        [
+          {
+            "node": "Responder consulta web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "name": "Consultas Web EcoBici - SQL dinámico"
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1724">
+  <title>EcoBici | Consultas</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/app.js?v=20261214-history-2" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="EcoBici inicio">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>EcoBici<span class="brand-light"> datos</span></span>
+      </a>
+      <span class="status"><span class="status-dot"></span> Laboratorio local</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">Explorador de viajes</p>
+      <h1>Preguntale a tus datos.</h1>
+      <p class="intro-copy">Escribí una consulta sobre los viajes de EcoBici. La respuesta y su gráfica aparecerán acá.</p>
+    </section>
+
+    <section class="query-card" aria-labelledby="query-title">
+      <label id="query-title" for="question">¿Qué querés averiguar?</label>
+      <form id="query-form">
+        <textarea id="question" name="question" rows="3" maxlength="500" placeholder="Por ejemplo: ¿Cuántos viajes hubo por mes durante 2025?" required></textarea>
+        <div class="form-footer">
+          <span class="hint">Probá con períodos, estaciones o duración.</span>
+          <button id="submit-button" type="submit"><span>Consultar</span><span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+      <div class="examples" aria-label="Ejemplos de consultas">
+        <button type="button" class="example">Viajes por mes en 2025</button>
+        <button type="button" class="example">Estaciones de origen más utilizadas</button>
+        <button type="button" class="example">Duración promedio de los viajes</button>
+      </div>
+    </section>
+
+    <section id="results" class="results-list" aria-label="Historial de consultas" aria-live="polite"></section>
+
+    <p id="notice" class="notice" role="status" hidden></p>
+    <footer>Laboratorio de análisis de viajes · EcoBici</footer>
+  </main>
+</body>
+</html>

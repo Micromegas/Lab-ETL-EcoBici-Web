@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+OtrosDatos.txt
+backups/
+*.backup
+*.dump
+docs/Flujos/
+Thumbs.db
+.DS_Store
