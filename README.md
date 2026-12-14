@@ -102,3 +102,7 @@ docker compose down
 ```
 
 `docker compose down -v` elimina los volúmenes persistentes y los datos almacenados; usarlo solo si se quiere borrar esa información.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia MIT. Ver [`LICENSE`](LICENSE).
