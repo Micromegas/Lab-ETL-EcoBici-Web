@@ -81,7 +81,7 @@ La base debe llamarse `ecobici_lab` y tener la tabla `public.ecobici_trips`. El 
 
 7. Importar el JSON del flujo en n8n, asignar las dos credenciales, activar el flujo y abrir `http://localhost:8080`.
 
-El navegador carga Chart.js y las fuentes desde CDN; necesita acceso a Internet para esos recursos. Los puertos de los servicios están limitados a la computadora local.
+El navegador carga Chart.js, Marked, DOMPurify y las fuentes desde CDN; necesita acceso a Internet para esos recursos. Los puertos de los servicios están limitados a la computadora local.
 
 ## Carpetas
 
