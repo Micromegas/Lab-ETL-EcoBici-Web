@@ -91,6 +91,22 @@ El navegador carga Chart.js y las fuentes desde CDN; necesita acceso a Internet 
 - `docs/capturas/web/`: imágenes de la interfaz.
 - `docs/capturas/n8n/`: imagen del flujo.
 
+## Capturas
+
+### Interfaz web
+
+![Consulta de duración promedio mensual](docs/capturas/web/Consulta_Web_1.png)
+
+![Top cinco estaciones de origen en 2025](docs/capturas/web/Consulta_Web_2.png)
+
+![Top cinco estaciones de origen en 2024](docs/capturas/web/Consulta_Web_3.png)
+
+![Historial de consultas en la página](docs/capturas/web/Consulta_Web_4.png)
+
+### Flujo de n8n
+
+![Flujo Consultas Web EcoBici SQL dinámico](docs/capturas/n8n/Consultas%20Web%20EcoBici%20-%20SQL%20din%C3%A1mico.png)
+
 ## Detener servicios
 
 Para detener los servicios y conservar los volúmenes:
