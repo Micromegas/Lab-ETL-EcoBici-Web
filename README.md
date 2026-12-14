@@ -1,22 +1,22 @@
 # Lab ETL EcoBici Web
 
-Laboratorio local para explorar los viajes de EcoBici mediante preguntas en lenguaje natural. Una p�gina web env�a cada consulta a n8n; Qwen, ejecutado localmente con Ollama, genera una consulta SQL de lectura. El flujo valida el SQL, PostgreSQL consulta los datos y n8n devuelve una respuesta junto con una gr�fica.
+Laboratorio local para explorar los viajes de EcoBici mediante preguntas en lenguaje natural. Una página web envía cada consulta a n8n; Qwen, ejecutado localmente con Ollama, genera una consulta SQL de lectura. El flujo valida el SQL, PostgreSQL consulta los datos y n8n devuelve una respuesta junto con una gráfica.
 
-## Qu� permite consultar
+## Qué permite consultar
 
 El flujo incluido admite estas consultas:
 
-- Cantidad de viajes por mes para un a�o.
-- Las cinco estaciones de origen con m�s viajes para un a�o.
-- Duraci�n promedio de los viajes por mes para un a�o.
+- Cantidad de viajes por mes para un año.
+- Las cinco estaciones de origen con más viajes para un año.
+- Duración promedio de los viajes por mes para un año.
 
-La p�gina conserva las respuestas y gr�ficas mientras permanece abierta. Las consultas nuevas aparecen primero; al recargar, el historial se reinicia.
+La página conserva las respuestas y gráficas mientras permanece abierta. Las consultas nuevas aparecen primero; al recargar, el historial se reinicia.
 
 ## Componentes
 
 | Servicio | Uso | Acceso local |
 | --- | --- | --- |
-| Nginx | Sirve la p�gina y env�a `/api/consulta` al webhook de n8n | `http://localhost:8080` |
+| Nginx | Sirve la página y envía `/api/consulta` al webhook de n8n | `http://localhost:8080` |
 | n8n | Orquesta el flujo, valida la consulta y forma la respuesta | `http://localhost:5678` |
 | Ollama | Ejecuta localmente el modelo de lenguaje | `http://localhost:11434` |
 | Qwen 3.5 9B | Genera SQL a partir de la pregunta | Modelo `qwen3.5:9b` |
@@ -24,18 +24,18 @@ La p�gina conserva las respuestas y gr�ficas mientras permanece abierta. Las
 
 ## Recorrido de una consulta
 
-1. El navegador env�a `POST /api/consulta` con un campo `question`.
-2. Nginx lo reenv�a al webhook `consulta-ecobici` de n8n.
-3. Qwen propone una consulta SQL; un nodo Code permite �nicamente consultas de lectura sobre `public.ecobici_trips` y valida la salida.
+1. El navegador envía `POST /api/consulta` con un campo `question`.
+2. Nginx lo reenvía al webhook `consulta-ecobici` de n8n.
+3. Qwen propone una consulta SQL; un nodo Code permite únicamente consultas de lectura sobre `public.ecobici_trips` y valida la salida.
 4. PostgreSQL ejecuta el SQL con una credencial de solo lectura.
-5. n8n prepara el texto y los datos de la gr�fica; Chart.js los representa en la web.
+5. n8n prepara el texto y los datos de la gráfica; Chart.js los representa en la web.
 
-El flujo exportado est� en [`workflows/Consultas-Web-EcoBici-SQL-dinamico.json`](workflows/Consultas-Web-EcoBici-SQL-dinamico.json). Las credenciales no se incluyen: hay que crearlas y asignarlas al importar el flujo.
+El flujo exportado está en [`workflows/Consultas-Web-EcoBici-SQL-dinamico.json`](workflows/Consultas-Web-EcoBici-SQL-dinamico.json). Las credenciales no se incluyen: hay que crearlas y asignarlas al importar el flujo.
 
 ## Requisitos
 
 - Docker Desktop con Docker Compose.
-- GPU NVIDIA compatible con Docker para ejecutar Qwen con aceleraci�n. Para ejecutar por CPU, quitar del servicio `ollama` el bloque `deploy.resources.reservations.devices`.
+- GPU NVIDIA compatible con Docker para ejecutar Qwen con aceleración. Para ejecutar por CPU, quitar del servicio `ollama` el bloque `deploy.resources.reservations.devices`.
 - Acceso a los datos de EcoBici. El backup de PostgreSQL se comparte en el repositorio del laboratorio anterior, [Lab-ETL-EcoBici](https://github.com/Micromegas/Lab-ETL-EcoBici). No se duplica en este repositorio.
 
 La base debe llamarse `ecobici_lab` y tener la tabla `public.ecobici_trips`. El flujo utiliza, entre otras, las columnas `started_at`, `duration_seconds` y `origin_station`.
@@ -48,7 +48,7 @@ La base debe llamarse `ecobici_lab` y tener la tabla `public.ecobici_trips`. El 
    Copy-Item .env.example .env
    ```
 
-2. Editar `.env` y reemplazar los valores de ejemplo por una contrase�a local y una clave de cifrado aleatoria. Mantener la misma `N8N_ENCRYPTION_KEY` mientras se conserva el volumen de n8n; cambiarla puede impedir que n8n descifre credenciales existentes.
+2. Editar `.env` y reemplazar los valores de ejemplo por una contraseña local y una clave de cifrado aleatoria. Mantener la misma `N8N_ENCRYPTION_KEY` mientras se conserva el volumen de n8n; cambiarla puede impedir que n8n descifre credenciales existentes.
 
 3. Iniciar los servicios:
 
@@ -66,7 +66,7 @@ La base debe llamarse `ecobici_lab` y tener la tabla `public.ecobici_trips`. El 
 
 6. Crear en PostgreSQL un usuario de lectura limitado a la tabla y configurar en n8n las credenciales de Ollama y PostgreSQL.
 
-   Ejemplo SQL para crear el usuario lector. Reemplazar el texto de contrase�a antes de ejecutarlo:
+   Ejemplo SQL para crear el usuario lector. Reemplazar el texto de contraseña antes de ejecutarlo:
 
    ```sql
    CREATE ROLE ecobici_reader LOGIN NOINHERIT PASSWORD 'REEMPLAZAR_CON_UNA_CLAVE_SEGURA';
@@ -81,25 +81,24 @@ La base debe llamarse `ecobici_lab` y tener la tabla `public.ecobici_trips`. El 
 
 7. Importar el JSON del flujo en n8n, asignar las dos credenciales, activar el flujo y abrir `http://localhost:8080`.
 
-El navegador carga Chart.js y las fuentes desde CDN; necesita acceso a Internet para esos recursos. Los puertos de los servicios est�n limitados a la computadora local.
+El navegador carga Chart.js y las fuentes desde CDN; necesita acceso a Internet para esos recursos. Los puertos de los servicios están limitados a la computadora local.
 
 ## Carpetas
 
-- `web/`: interfaz, estilos y l�gica del navegador.
+- `web/`: interfaz, estilos y lógica del navegador.
 - `nginx/`: proxy de la API hacia el webhook de n8n.
 - `workflows/`: flujo n8n exportado sin referencias a credenciales locales.
-- `docs/capturas/web/`: im�genes de la interfaz.
+- `docs/capturas/web/`: imágenes de la interfaz.
 - `docs/capturas/n8n/`: imagen del flujo.
 
 ## Datos y archivos locales
 
-El archivo `.env`, las notas locales `OtrosDatos.txt` y los directorios de backups est�n excluidos por `.gitignore`. No subir credenciales, backups, datos de viajes ni exportaciones de n8n que contengan credenciales. `.env.example` solo contiene valores de muestra.
+El archivo `.env`, las notas locales `OtrosDatos.txt` y los directorios de backups están excluidos por `.gitignore`. No subir credenciales, backups, datos de viajes ni exportaciones de n8n que contengan credenciales. `.env.example` solo contiene valores de muestra.
 
-Para detener los servicios y conservar los vol�menes:
+Para detener los servicios y conservar los volúmenes:
 
 ```powershell
 docker compose down
 ```
 
-`docker compose down -v` elimina los vol�menes persistentes y los datos almacenados; usarlo solo si se quiere borrar esa informaci�n.
-
+`docker compose down -v` elimina los volúmenes persistentes y los datos almacenados; usarlo solo si se quiere borrar esa información.
