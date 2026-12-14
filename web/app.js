@@ -58,9 +58,9 @@ function renderResult(payload) {
   badge.textContent = 'EcoBici';
   heading.append(headingText, badge);
 
-  const answerText = document.createElement('p');
-  answerText.className = 'answer-text';
-  answerText.textContent = answer;
+  const answerText = document.createElement('div');
+  answerText.className = 'answer-markdown';
+  renderMarkdown(answerText, answer);
   card.append(heading, answerText);
   resultsList.prepend(card);
 
@@ -110,6 +110,18 @@ function renderResult(payload) {
   }
 
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderMarkdown(container, markdown) {
+  const source = String(markdown).replace(/\\([*_`#])/g, '$1');
+
+  if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+    container.textContent = source;
+    return;
+  }
+
+  const html = marked.parse(source, { gfm: true, breaks: true });
+  container.innerHTML = DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
 }
 
 function setBusy(busy) {
